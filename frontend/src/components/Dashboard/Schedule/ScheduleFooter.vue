@@ -8,6 +8,13 @@
   </v-btn>
 
   <v-btn
+    color="secondary"
+    @click="calendarLinkDialog = true"
+  >
+    My Calendar Link
+  </v-btn>
+
+  <v-btn
     v-if="getPermission === 1"
     color="secondary"
     @click="targetsDialog = true"
@@ -44,6 +51,8 @@
   </span>
 
   <!-- Dialogs -->
+  <CalendarLinkDialog v-model="calendarLinkDialog" />
+
   <v-dialog v-model="targetsDialog" max-width="500">
     <v-card width="500">
       <v-form>
@@ -247,11 +256,12 @@
   } from '@/api/schedule.api'
   import DashboardDynamicField from '@/components/Dashboard/DashboardDataTable/DashboardDynamicField.vue'
   import DashboardTable from '@/components/Dashboard/DashboardDataTable/DashboardTable.vue'
+  import CalendarLinkDialog from '@/components/Dashboard/Schedule/CalendarLinkDialog.vue'
   import { useUserStore } from '@/stores/user.js'
 
   export default {
     name: 'ScheduleFooter',
-    components: { DashboardDynamicField, DashboardTable },
+    components: { CalendarLinkDialog, DashboardDynamicField, DashboardTable },
     props: {
       schedule: {
         type: Object,
@@ -268,6 +278,7 @@
     },
     emits: ['update-off-days'],
     data: () => ({
+      calendarLinkDialog: false,
       targetsDialog: false,
       offDaysDialog: false,
       recurringDialog: false,

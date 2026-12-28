@@ -29,6 +29,7 @@ model User {
   roomEvents       RoomEvent[]
   monitorTargets   MonitorTarget[]
   printTasks       PrintTask[]
+  calendarLink     MonitorCalendarLink?
 
   @@map("users")
 }
@@ -143,6 +144,16 @@ model MonitorSchedule {
 
   @@index([userId])
   @@map("monitor_schedule")
+}
+
+/// Current iCalendar link of a monitor. Renewing it replaces the token, which cancels the old link.
+model MonitorCalendarLink {
+  userId    Int      @id @map("user_id")
+  token     String   @unique @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.DateTime(0)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@map("monitor_calendar_links")
 }
 
 model MonitorTarget {
