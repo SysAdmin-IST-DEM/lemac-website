@@ -1,4 +1,4 @@
-import type { MonitorSchedule } from '@lemac/data-model/browser'
+import type { MonitorCalendarLink, MonitorSchedule } from '@lemac/data-model/browser'
 import httpClient from './httpClient.api'
 const ENDPOINT = '/schedule'
 
@@ -13,6 +13,12 @@ export function getHours (month: number, year: number) {
 
 export function getClosestEvent (userId: number) {
   return httpClient.get<MonitorSchedule>(`${ENDPOINT}/closest/${userId}`)
+}
+
+export const getCalendarLink = () => httpClient.get<MonitorCalendarLink | null>(`${ENDPOINT}/calendar`)
+export const generateCalendarLink = () => httpClient.post<MonitorCalendarLink>(`${ENDPOINT}/calendar`)
+export function getCalendarUrl (token: string) {
+  return new URL(httpClient.getUri({ url: `${ENDPOINT}/ical/${token}.ics` }), window.location.origin).href
 }
 
 export const createHours = (data: never) => httpClient.post(ENDPOINT, data)

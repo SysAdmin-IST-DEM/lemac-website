@@ -1,6 +1,7 @@
 import { prisma } from '../../index.js';
 import { Prisma } from '@lemac/data-model';
 import { DateTime } from 'luxon';
+import { randomBytes } from 'node:crypto';
 
 export async function createEvent(entry: string, exit: string, userId: number) {
   return prisma.monitorSchedule.create({
@@ -69,6 +70,32 @@ export async function deleteEvents(id: number) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") return null;
     throw e;
   }
+}
+
+export async function getCalendarLink(userId: number) {
+  return prisma.monitorCalendarLink.findUnique({
+    where: { userId, expiresAt: { gt: new Date() } }
+  });
+}
+
+export async function generateCalendarLink(userId: number) {
+  const link = {
+    token: randomBytes(32).toString('hex'),
+    expiresAt: DateTime.now().plus({ years: 1 }).toJSDate()
+  };
+
+  return prisma.monitorCalendarLink.upsert({
+    where: { userId },
+    create: { userId, ...link },
+    update: link
+  });
+}
+
+export async function getCalendarByToken(token: string) {
+  return prisma.monitorCalendarLink.findUnique({
+    where: { token, expiresAt: { gt: new Date() }, user: { active: true } },
+    include: { user: { include: { monitorSchedules: { orderBy: { entry: 'asc' } } } } }
+  });
 }
 
 export async function getUserTargets() {

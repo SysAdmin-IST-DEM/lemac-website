@@ -1,5 +1,6 @@
 import * as controller from './controller.js';
 import type { Request, Response } from 'express';
+import { buildScheduleCalendar } from './ical.js';
 
 export async function createEvent(req: Request, res: Response) {
   if (req.body && req.body.entry && req.body.exit) {
@@ -34,6 +35,25 @@ export async function getClosestEvent(req: Request, res: Response) {
 
   res.json(data);
   return;
+}
+
+export async function getCalendarLink(req: Request, res: Response) {
+  res.json(await controller.getCalendarLink(req.user!.id));
+}
+
+export async function generateCalendarLink(req: Request, res: Response) {
+  res.json(await controller.generateCalendarLink(req.user!.id));
+}
+
+export async function getCalendar(req: Request, res: Response) {
+  const link = await controller.getCalendarByToken(req.params.token as string);
+  if (!link) {
+    res.sendStatus(404);
+    return;
+  }
+
+  const { user, expiresAt } = link;
+  res.type('text/calendar').send(buildScheduleCalendar(user.name, user.monitorSchedules, expiresAt));
 }
 
 export async function editEvent(req: Request, res: Response) {
